@@ -1,0 +1,21 @@
+name: Build JUICE
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: JUICE
+    steps:
+      - uses: actions/checkout@v4
+      - run: Expand-Archive JUICE-exe-vst3.zip -DestinationPath . -Force
+        working-directory: .
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: choco install innosetup --version=6.4.3 -y --no-progress --allow-downgrade
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JUICE-Setup
+          path: JUICE/installer-out/JUICE-Setup.exe
+          if-no-files-found: error
